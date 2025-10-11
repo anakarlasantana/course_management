@@ -13,3 +13,37 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+model Person {
+  id            Int         @id @default(autoincrement())
+  name          String
+  email         String         @unique
+  cpf           String         @unique
+  created_at    DateTime       @default(now())
+  updatetd_at   DateTime       @updatedAt
+  registrations Registration[]
+}
+
+model Course {
+  id            Int            @id @default(autoincrement())
+  name          String
+  description   String?
+  time          Int
+  start_date    DateTime?
+  end_date      DateTime?
+  created_at    DateTime       @default(now())
+  updated_at    DateTime       @updatedAt
+  registrations Registration[]
+}
+
+model Registration {
+  id         Int      @id @default(autoincrement())
+  person_id  Int
+  course_id  Int
+  active     Boolean  @default(true)
+  note       Decimal? @db.Decimal(5, 2)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  person     Person   @relation(fields: [person_id], references: [id], onDelete: Cascade)
+  course     Course   @relation(fields: [course_id], references: [id], onDelete: Cascade)
+}
