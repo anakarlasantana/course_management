@@ -19,10 +19,12 @@ app.use(loggerMiddleware);
 app.use('/pessoas', personRoutes);
 app.use('/cursos', courseRoutes);
 app.use('/inscricoes', registrationRoutes);
+app.get('/', (req, res) => {
+  res.send('API Gerenciador de cursos! Acesse /api-docs para documentação.');
+});
 
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
-
 
 app.use(errorMiddleware);
 
