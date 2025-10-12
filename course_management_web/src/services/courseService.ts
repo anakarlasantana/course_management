@@ -1,3 +1,4 @@
+import type { CourseFormData } from "../validation/CourseSchema";
 import api from "./api";
 
 export const courseService = {
@@ -11,12 +12,12 @@ export const courseService = {
     return response.data;
   },
 
-  create: async (data: { name: string; description: string }) => {
+  create: async (data: CourseFormData) => {
     const response = await api.post("/cursos", data);
     return response.data;
   },
 
-  update: async (id: number, data: { name: string; description: string }) => {
+  update: async (id: number, data: CourseFormData) => {
     const response = await api.put(`/cursos/${id}`, data);
     return response.data;
   },

@@ -4,6 +4,7 @@ interface GridColumn {
     key: string;
     label: string;
     isAction?: boolean;
+    render?:  (row: any) => React.ReactNode
 }
 
 interface GridProps<T extends Record<string, any>> {
@@ -75,6 +76,8 @@ export default function Grid<T extends Record<string, any>>({ columns, data, onE
                                                     </button>
                                                 )}
                                             </div>
+                                       ) : col.render ? (
+                                            col.render(item) // <--- usa a função render se existir
                                         ) : (
                                             item[col.key]
                                         )}

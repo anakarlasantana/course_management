@@ -1,6 +1,6 @@
 import Input from "../../../components/TextField";
-import type { PersonFormData } from "../../../types/Person";
 import type { Control } from "react-hook-form";
+import type { PersonFormData } from "../../../validation/PersonSchema";
 
 interface PersonFormProps {
   control: Control<PersonFormData>;

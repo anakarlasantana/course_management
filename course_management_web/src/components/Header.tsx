@@ -1,19 +1,16 @@
 import { Button } from "./Button";
-import { setActiveTab } from "../store/slices/navigationSlice";
+import { setActiveTab } from "../store/slices/NavigationSlice";
 import { useAppDispatch, useAppSelector } from "../app/hooks";
 
-const TABS = ["Pessoas", "Cursos", "Inscricoes"];
+const TABS = ["Pessoas", "Cursos", "Inscrições"];
 
 export default function Header() {
     const dispatch = useAppDispatch();
     const activeTabId = useAppSelector(state => state.navigation.activeTabId);
 
-     const handleTabClick = (tabId: string) => {
-        dispatch(setActiveTab(tabId)); 
+    const handleTabClick = (tabId: string) => {
+        dispatch(setActiveTab(tabId));
     };
-
-    console.log('activeTabId11', activeTabId);
-    
 
     return (
         <header className="bg-white border-b border-gray-200 shadow-header">
@@ -31,7 +28,7 @@ export default function Header() {
                         <Button
                             key={tab}
                             variant="tab"
-                            active={activeTabId  === tab}
+                            active={activeTabId === tab}
                             onClick={() => handleTabClick(tab)}
                         >
                             {tab}

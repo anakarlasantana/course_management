@@ -4,9 +4,3 @@ export default interface PersonData {
     cpf: string;
     email: string;
 }
-
-export interface PersonFormData {
-    name: string;
-    cpf: string;
-    email: string;
-}

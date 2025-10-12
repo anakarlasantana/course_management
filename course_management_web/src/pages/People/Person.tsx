@@ -4,15 +4,14 @@ import ModalBase from "../../components/ModalBase";
 import ConfirmationDialog from "../../components/ConfirmationDialog";
 import { Button } from "../../components/Button";
 import { Plus } from 'lucide-react';
-import type PersonData from '../../types/Person';
 import PersonForm from './Form/PersonForm';
-import type { PersonFormData } from '../../types/Person';
 import { personService } from '../../services/personService';
-import { showError, showSuccess } from '../../utils/notifications';
+import { showError, showSuccess } from '../../utils/Notifications';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { personSchema } from '../../validation/personSchema';
+import { personSchema, type PersonFormData } from '../../validation/PersonSchema';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import type PersonData from '../../types/Person';
 
 const PERSON_COLUMNS = [
     { key: 'name', label: 'Nome' },
@@ -34,7 +33,6 @@ export default function Person() {
         mode: 'onBlur',
     });
 
-
     const [isFormModalOpen, setIsFormModalOpen] = useState(false);
     const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -48,9 +46,8 @@ export default function Person() {
         queryFn: personService.list,
     });
 
-
-    const createPerson = useMutation<PersonData, Error, PersonFormData>({
-        mutationFn: (data) => personService.create(data),
+    const createPerson = useMutation({
+        mutationFn: (data: PersonFormData) => personService.create(data),
         onSuccess: () => {
             showSuccess("Pessoa criada com sucesso!");
             queryClient.invalidateQueries({ queryKey: ['REFRESH PEOPLE'] });
@@ -59,8 +56,8 @@ export default function Person() {
         onError: () => showError("Erro ao criar pessoa."),
     });
 
-    const updatePerson = useMutation<PersonData, Error, { id: number; data: PersonFormData }>({
-        mutationFn: ({ id, data }) => personService.update(id, data),
+    const updatePerson = useMutation({
+        mutationFn: ({ id, data }: { id: number; data: PersonFormData }) => personService.update(id, data),
         onSuccess: () => {
             showSuccess("Pessoa atualizada com sucesso!");
             queryClient.invalidateQueries({ queryKey: ['REFRESH PEOPLE'] });
@@ -69,8 +66,8 @@ export default function Person() {
         onError: () => showError("Erro ao atualizar pessoa."),
     });
 
-    const deletePerson = useMutation<PersonData, Error, number>({
-        mutationFn: (id) => personService.remove(id),
+    const deletePerson = useMutation({
+        mutationFn: (id: number) => personService.remove(id),
         onSuccess: () => {
             showSuccess("Pessoa excluída com sucesso!");
             queryClient.invalidateQueries({ queryKey: ['REFRESH PEOPLE'] });

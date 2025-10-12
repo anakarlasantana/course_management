@@ -1,8 +1,9 @@
 import Person from "./People/Person";
 import Header from "../components/Header";
 import { useAppSelector } from "../app/hooks";
-import { selectActiveTabId } from "../store/slices/navigationSlice";
+import { selectActiveTabId } from "../store/slices/NavigationSlice";
 import type { ComponentType } from "react"; 
+import Course from "./Course/Course";
 
 interface TabRoute {
     id: string;
@@ -19,10 +20,10 @@ const tabRoutes: TabRoute[] = [
     {
         id: "Cursos",
         label: "Cursos",
-        component: () => <div>Página de Cursos em construção...</div>,
+        component: Course,
     },
     {
-        id: "Inscricoes",
+        id: "Inscrições",
         label: "Inscrições",
         component: () => <div>Página de Inscrições em construção...</div>,
     },
