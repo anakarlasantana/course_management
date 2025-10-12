@@ -22,7 +22,6 @@ export default function Header() {
                         Gerenciador <span className="text-gray-900">de Cursos</span>
                     </span>
                 </div>
-                {/* Tabs */}
                 <nav className="flex justify-start gap-6">
                     {TABS.map((tab) => (
                         <Button
