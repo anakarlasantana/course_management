@@ -1,40 +1,42 @@
-import React from 'react';
-import Input from '../../../components/TextField'; 
-import type PersonData from '../../../types/Person';
-
+import Input from "../../../components/TextField";
+import type { PersonFormData } from "../../../types/Person";
+import type { Control } from "react-hook-form";
 
 interface PersonFormProps {
-    formData: PersonData;
-    onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  control: Control<PersonFormData>;
+  errors: any;
 }
 
-export default function PersonForm({ formData, onChange }: PersonFormProps) {
-    
-    return (
-        <div className="space-y-4">
-            <Input 
-                label="Nome Completo" 
-                name="nome"
-                placeholder="Ex: João da Silva"
-                value={formData.name}
-                onChange={onChange}
-            />
-            <Input 
-                label="CPF" 
-                name="cpf"
-                placeholder="000.000.000-00"
-                value={formData.cpf}
-                onChange={onChange}
-                maxLength={14}
-            />
-            <Input 
-                label="E-mail" 
-                name="email" 
-                type="email"
-                placeholder="exemplo@dominio.com"
-                value={formData.email}
-                onChange={onChange}
-            />
-        </div>
-    );
+export default function PersonForm({ control, errors }: PersonFormProps) {
+
+
+
+  return (
+    <div className="space-y-4">
+      <Input
+        label="Nome Completo"
+        name="name"
+        placeholder="Ex: João da Silva"
+        control={control}
+        error={errors.name?.message}
+      />
+
+      <Input
+        label="CPF"
+        name="cpf"
+        placeholder="000.000.000-00"
+        mask="999.999.999-99"
+        control={control}
+        error={errors.cpf?.message}
+      />
+      <Input
+        label="E-mail"
+        name="email"
+        type="email"
+        placeholder="exemplo@dominio.com"
+        control={control}
+        error={errors.email?.message}
+      />
+    </div>
+  );
 }

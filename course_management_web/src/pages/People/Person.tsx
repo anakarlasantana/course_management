@@ -1,20 +1,18 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Grid from "../../components/Grid";
-import { useAppSelector } from '../../app/hooks';
-import type { RootState } from '../../app/store';
 import ModalBase from "../../components/ModalBase";
 import ConfirmationDialog from "../../components/ConfirmationDialog";
 import { Button } from "../../components/Button";
 import { Plus } from 'lucide-react';
 import type PersonData from '../../types/Person';
 import PersonForm from './Form/PersonForm';
-
-
-export interface PersonFormData {
-    name: string;
-    cpf: string;
-    email: string;
-}
+import type { PersonFormData } from '../../types/Person';
+import { personService } from '../../services/personService';
+import { showError, showSuccess } from '../../utils/notifications';
+import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { personSchema } from '../../validation/personSchema';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 const PERSON_COLUMNS = [
     { key: 'name', label: 'Nome' },
@@ -23,8 +21,6 @@ const PERSON_COLUMNS = [
     { key: 'actions', label: 'Ações', isAction: true },
 ];
 
-const selectPeople = (state: RootState) => state.people.list as unknown as PersonData[];
-
 const INITIAL_FORM_DATA: PersonFormData = {
     name: '',
     cpf: '',
@@ -32,29 +28,65 @@ const INITIAL_FORM_DATA: PersonFormData = {
 };
 
 export default function Person() {
-    const peopleData = useAppSelector(selectPeople);
+    const { control, handleSubmit, reset, formState: { errors } } = useForm<PersonFormData>({
+        resolver: yupResolver(personSchema),
+        defaultValues: INITIAL_FORM_DATA,
+        mode: 'onBlur',
+    });
 
-    const mockPeople: PersonData[] = peopleData.length > 0 ? peopleData : [
-        { id: '1', name: "José da Silva", cpf: "552.505.520-13", email: "jose@email.com" },
-        { id: '2', name: "Ana Pereira", cpf: "123.456.789-00", email: "ana@email.com" },
-    ];
-
+    // State
     const [isFormModalOpen, setIsFormModalOpen] = useState(false);
     const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [modalTitle, setModalTitle] = useState('Cadastrar Nova Pessoa');
-
-    const [formData, setFormData] = useState<PersonFormData>(INITIAL_FORM_DATA);
     const [personToDelete, setPersonToDelete] = useState<PersonData | null>(null);
     const [personToEditId, setPersonToEditId] = useState<string | null>(null);
+    const queryClient = useQueryClient();
 
+    const { data: peopleData = [], isLoading } = useQuery({
+        queryKey: ['REFRESH PEOPLE'],
+        queryFn: personService.list,
+    });
+
+
+    const createPerson = useMutation<PersonData, Error, PersonFormData>({
+        mutationFn: (data) => personService.create(data),
+        onSuccess: () => {
+            showSuccess("Pessoa criada com sucesso!");
+            queryClient.invalidateQueries({ queryKey: ['REFRESH PEOPLE'] });
+            handleCloseAllModals();
+        },
+        onError: () => showError("Erro ao criar pessoa."),
+    });
+
+    const updatePerson = useMutation<PersonData, Error, { id: number; data: PersonFormData }>({
+        mutationFn: ({ id, data }) => personService.update(id, data),
+        onSuccess: () => {
+            showSuccess("Pessoa atualizada com sucesso!");
+            queryClient.invalidateQueries({ queryKey: ['REFRESH PEOPLE'] });
+            handleCloseAllModals();
+        },
+        onError: () => showError("Erro ao atualizar pessoa."),
+    });
+
+    const deletePerson = useMutation<PersonData, Error, number>({
+        mutationFn: (id) => personService.remove(id),
+        onSuccess: () => {
+            showSuccess("Pessoa excluída com sucesso!");
+            queryClient.invalidateQueries({ queryKey: ['REFRESH PEOPLE'] });
+            handleCloseAllModals();
+        },
+        onError: () => showError("Erro ao excluir pessoa."),
+    });
+
+
+    // Handlers
     const handleOpenFormModal = (title: string, data: PersonFormData, id: string | null) => {
         setModalTitle(title);
-        setFormData({ ...INITIAL_FORM_DATA, ...data });
+        reset({ ...INITIAL_FORM_DATA, ...data });
         setPersonToEditId(id);
         setIsFormModalOpen(true);
     };
-
 
     const handleOpenConfirmModal = (person: PersonData) => {
         setPersonToDelete(person);
@@ -66,63 +98,44 @@ export default function Person() {
         setIsConfirmModalOpen(false);
         setPersonToDelete(null);
         setPersonToEditId(null);
-        setFormData(INITIAL_FORM_DATA);
+        reset(INITIAL_FORM_DATA);
     };
 
-    const handleNew = () => {
-        handleOpenFormModal('Cadastrar Nova Pessoa', INITIAL_FORM_DATA, null);
-    };
+    const handleNew = () => handleOpenFormModal('Cadastrar Nova Pessoa', INITIAL_FORM_DATA, null);
 
-    function handleEdit(person: PersonData) {
-        console.log('safe', person);
-        const safeId = person.id ?? null;
-        handleOpenFormModal('Editar Pessoa: ' + person?.name, person, safeId);
+    const handleEdit = (person: PersonData) =>
+        handleOpenFormModal('Editar Pessoa: ' + person.name, person, person.id ?? null);
 
-    };
+    const handleDelete = (person: PersonData) => handleOpenConfirmModal(person);
 
-    function handleDelete(person: PersonData) {
-        handleOpenConfirmModal(person);
-    };
-
-    const handleFormChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { name, value } = e.target;
-        setFormData(prev => ({
-            ...prev,
-            [name]: value
-        } as PersonFormData));
-    };
-
-    const handleSave = () => {
+    const handleSave = async (data: PersonFormData) => {
         setIsSubmitting(true);
-        console.log(`Salvando dados (ID: ${personToEditId === null ? 'Novo' : personToEditId}):`, formData);
-
-        setTimeout(() => {
-            console.log(`Pessoa ${personToEditId === null ? 'criada' : 'editada'} com sucesso.`);
+        try {
+            if (personToEditId) {
+                const id = Number(personToEditId);
+                await updatePerson.mutateAsync({ id, data });
+            } else {
+                await createPerson.mutateAsync(data);
+            }
+        } finally {
             setIsSubmitting(false);
-            handleCloseAllModals();
-        }, 1500);
+        }
     };
 
-    const handleConfirmDelete = () => {
+    const handleConfirmDelete = async () => {
         if (!personToDelete) return;
-
         setIsSubmitting(true);
-        console.log('Confirmando exclusão da pessoa ID:', personToDelete.id);
-
-        setTimeout(() => {
-            console.log(`Pessoa ${personToDelete.name} excluída com sucesso.`);
+        try {
+            await deletePerson.mutateAsync(Number(personToDelete.id));
+        } finally {
             setIsSubmitting(false);
-            handleCloseAllModals();
-        }, 1500);
+        }
     };
-
 
     return (
         <div className="p-8">
             <div className="flex justify-between items-center mb-6">
-                <h1 className="text-3xl font-extrabold text-gray-800">
-                    Gerenciamento de Pessoas
-                </h1>
+                <h1 className="text-3xl font-extrabold text-gray-800">Gerenciamento de Pessoas</h1>
                 <Button variant="primary" icon={Plus} onClick={handleNew}>
                     Adicionar Pessoa
                 </Button>
@@ -130,22 +143,22 @@ export default function Person() {
 
             <Grid
                 columns={PERSON_COLUMNS}
-                data={mockPeople}
+                data={peopleData}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
+                isLoading={isLoading}
             />
+
             <ModalBase
                 isOpen={isFormModalOpen}
                 onClose={handleCloseAllModals}
                 title={modalTitle}
-                onConfirm={handleSave}
+                onConfirm={handleSubmit(handleSave)}
                 isSubmitting={isSubmitting}
             >
-                <PersonForm
-                    formData={formData}
-                    onChange={handleFormChange}
-                />
+                <PersonForm control={control} errors={errors} />
             </ModalBase>
+
             {personToDelete && (
                 <ConfirmationDialog
                     isOpen={isConfirmModalOpen}
