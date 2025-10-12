@@ -4,7 +4,9 @@ export const personSchema = z.object({
     id: z.number().optional(),
     name: z.string().min(1, "O nome da pessoa é obrigatório"),
     email: z.email("Email da pessoa é obrigatório"),
-    cpf: z.string().regex(/^\d{11}$/, "CPF inválido, deve conter 11 números")
+    cpf: z
+        .string()
+        .regex(/^\d{3}\.\d{3}\.\d{3}-\d{2}$/, "CPF inválido, deve estar no formato 000.000.000-00")
 });
 
 export const CreatePersonSchema = personSchema.omit({ id: true });

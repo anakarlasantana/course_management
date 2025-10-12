@@ -25,7 +25,7 @@ export default function PersonForm({ control, errors }: PersonFormProps) {
         label="CPF"
         name="cpf"
         placeholder="000.000.000-00"
-        mask="999.999.999-99"
+        mask="000.000.000-00"
         control={control}
         error={errors.cpf?.message}
       />

@@ -28,13 +28,13 @@ const INITIAL_FORM_DATA: PersonFormData = {
 };
 
 export default function Person() {
-    const { control, handleSubmit, reset, formState: { errors } } = useForm<PersonFormData>({
+    const { control, handleSubmit, reset, formState: { errors }, watch } = useForm<PersonFormData>({
         resolver: yupResolver(personSchema),
         defaultValues: INITIAL_FORM_DATA,
         mode: 'onBlur',
     });
 
-    // State
+
     const [isFormModalOpen, setIsFormModalOpen] = useState(false);
     const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -80,7 +80,6 @@ export default function Person() {
     });
 
 
-    // Handlers
     const handleOpenFormModal = (title: string, data: PersonFormData, id: string | null) => {
         setModalTitle(title);
         reset({ ...INITIAL_FORM_DATA, ...data });

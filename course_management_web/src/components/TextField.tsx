@@ -1,6 +1,6 @@
 import React from "react";
 import { Controller, type Control } from "react-hook-form";
-import { InputMask } from "@react-input/mask";
+import { IMaskInput } from 'react-imask';
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label: string;
@@ -21,7 +21,7 @@ export default function Input({
   ...rest
 }: InputProps) {
   const inputId = id || name;
-  const InputComponent = mask ? InputMask : "input";
+  const InputComponent = mask ? IMaskInput : "input";
 
   return (
     <div className="mb-4">
