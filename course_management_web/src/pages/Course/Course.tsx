@@ -24,7 +24,7 @@ const COURSE_COLUMNS = [
 const INITIAL_FORM_DATA: CourseFormData = {
     name: '',
     description: null,
-    time: 0,
+    time: null as unknown as number,
     start_date: null,
     end_date: null,
 };
