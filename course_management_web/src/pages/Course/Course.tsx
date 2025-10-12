@@ -12,6 +12,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import ModalBase from '../../components/ModalBase';
 import CourseForm from './Form/CourseForm';
 import { formatDate } from '../../utils/FormatDate';
+import type { CourseData } from '../../types/Course';
 
 const COURSE_COLUMNS = [
     { key: 'name', label: 'Nome' },
@@ -42,11 +43,17 @@ export default function Course() {
     const [courseToDelete, setCourseToDelete] = useState<any | null>(null);
     const [courseToEditId, setCourseToEditId] = useState<number | null>(null);
     const queryClient = useQueryClient();
+    const [searchText, setSearchText] = useState('');
+
 
     const { data: coursesData = [], isLoading } = useQuery({
         queryKey: ['REFRESH_COURSES'],
         queryFn: courseService.list,
     });
+
+    const filteredCourse = coursesData.filter((course: CourseData) =>
+        course.name.toLowerCase().includes(searchText.toLowerCase())
+    );
 
     const createCourse = useMutation({
         mutationFn: (data: CourseFormData) => courseService.create(data),
@@ -55,7 +62,9 @@ export default function Course() {
             queryClient.invalidateQueries({ queryKey: ['REFRESH_COURSES'] });
             handleCloseAllModals();
         },
-        onError: () => showError("Erro ao criar curso."),
+        onError: (error: any) => {
+            showError(error.response?.data?.message);
+        },
     });
 
     const updateCourse = useMutation({
@@ -65,7 +74,9 @@ export default function Course() {
             queryClient.invalidateQueries({ queryKey: ['REFRESH_COURSES'] });
             handleCloseAllModals();
         },
-        onError: () => showError("Erro ao atualizar curso."),
+        onError: (error: any) => {
+            showError(error.response?.data?.message);
+        },
     });
 
     const deleteCourse = useMutation({
@@ -135,10 +146,19 @@ export default function Course() {
                     Adicionar Curso
                 </Button>
             </div>
+            <div className="mb-4 w-full sm:w-1/3">
+                <input
+                    type="text"
+                    placeholder="Pesquisar curso..."
+                    className="form-input"
+                    value={searchText}
+                    onChange={(e) => setSearchText(e.target.value)}
+                />
+            </div>
 
             <Grid
                 columns={COURSE_COLUMNS}
-                data={coursesData}
+                data={filteredCourse}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
                 isLoading={isLoading}

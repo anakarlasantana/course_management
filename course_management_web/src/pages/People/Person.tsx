@@ -40,11 +40,16 @@ export default function Person() {
     const [personToDelete, setPersonToDelete] = useState<PersonData | null>(null);
     const [personToEditId, setPersonToEditId] = useState<number | null>(null);
     const queryClient = useQueryClient();
+    const [searchText, setSearchText] = useState('');
 
     const { data: peopleData = [], isLoading } = useQuery({
         queryKey: ['REFRESH_PEOPLE'],
         queryFn: personService.list,
     });
+
+    const filteredPeople = peopleData.filter((person: PersonData) =>
+        person.name.toLowerCase().includes(searchText.toLowerCase())
+    );
 
     const createPerson = useMutation({
         mutationFn: (data: PersonFormData) => personService.create(data),
@@ -53,7 +58,9 @@ export default function Person() {
             queryClient.invalidateQueries({ queryKey: ['REFRESH_PEOPLE'] });
             handleCloseAllModals();
         },
-        onError: () => showError("Erro ao criar pessoa."),
+        onError: (error: any) => {
+            showError(error.response?.data?.message);
+        },
     });
 
     const updatePerson = useMutation({
@@ -63,7 +70,9 @@ export default function Person() {
             queryClient.invalidateQueries({ queryKey: ['REFRESH_PEOPLE'] });
             handleCloseAllModals();
         },
-        onError: () => showError("Erro ao atualizar pessoa."),
+        onError: (error: any) => {
+            showError(error.response?.data?.message);
+        },
     });
 
     const deletePerson = useMutation({
@@ -136,10 +145,18 @@ export default function Person() {
                     Adicionar Pessoa
                 </Button>
             </div>
-
+            <div className="mb-4 w-full sm:w-1/3">
+                <input
+                    type="text"
+                    placeholder="Pesquisar pessoa..."
+                    className="form-input"
+                    value={searchText}
+                    onChange={(e) => setSearchText(e.target.value)}
+                />
+            </div>
             <Grid
                 columns={PERSON_COLUMNS}
-                data={peopleData}
+                data={filteredPeople}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
                 isLoading={isLoading}

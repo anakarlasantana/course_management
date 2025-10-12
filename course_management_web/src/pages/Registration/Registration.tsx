@@ -24,7 +24,13 @@ const REGISTRATION_COLUMNS: {
         { key: 'person_name', label: 'Pessoa', render: row => row.person.name },
         { key: 'course_name', label: 'Curso', render: row => row.course.name },
         { key: 'note', label: 'Nota' },
-        { key: 'active', label: 'Ativo', render: row => (row.active ? 'Sim' : 'Não') },
+        {
+            key: 'active', label: 'Status', render: row => (
+                <span className={row.active ? "text-green-500 font-semibold" : "text-red-500 font-semibold"}>
+                    {row.active ? 'Ativo' : 'Inativo'}
+                </span>
+            )
+        },
         { key: 'actions', label: 'Ações', isAction: true },
     ];
 
@@ -51,13 +57,14 @@ export default function Registration() {
     const [registrationToDelete, setRegistrationToDelete] = useState<RegistrationData | null>(null);
     const [registrationToEditId, setRegistrationToEditId] = useState<number | null>(null);
     const queryClient = useQueryClient();
+    const [searchText, setSearchText] = useState('');
 
-    const { data: coursesData = [], isLoading: isCoursesLoading } = useQuery({
+    const { data: coursesData = [] } = useQuery({
         queryKey: ['REFRESH_COURSES'],
         queryFn: courseService.list,
     });
 
-    const { data: peopleData = [], isLoading: isPeopleLoading } = useQuery({
+    const { data: peopleData = [] } = useQuery({
         queryKey: ['REFRESH_PEOPLE'],
         queryFn: personService.list,
     });
@@ -67,6 +74,11 @@ export default function Registration() {
         queryFn: registrationService.list,
     });
 
+    const filteredRegistrations = registrationsData.filter((register: RegistrationData) =>
+        register.person.name.toLowerCase().includes(searchText.toLowerCase())
+    );
+
+
     const createRegistration = useMutation({
         mutationFn: (data: RegistrationFormData) => registrationService.create(data),
         onSuccess: () => {
@@ -74,7 +86,9 @@ export default function Registration() {
             queryClient.invalidateQueries({ queryKey: ['REFRESH_REGISTRATIONS'] });
             handleCloseAllModals();
         },
-        onError: () => showError("Erro ao criar inscrição."),
+        onError: (error: any) => {
+            showError(error.response?.data?.message);
+        },
     });
 
     const updateRegistration = useMutation({
@@ -84,7 +98,9 @@ export default function Registration() {
             queryClient.invalidateQueries({ queryKey: ['REFRESH_REGISTRATIONS'] });
             handleCloseAllModals();
         },
-        onError: () => showError("Erro ao atualizar inscrição."),
+        onError: (error: any) => {
+            showError(error.response?.data?.message);
+        },
     });
 
     const deleteRegistration = useMutation({
@@ -167,9 +183,18 @@ export default function Registration() {
                 </Button>
             </div>
 
+            <div className="mb-4 w-full sm:w-1/3">
+                <input
+                    type="text"
+                    placeholder="Pesquisar inscrição..."
+                    className="form-input"
+                    value={searchText}
+                    onChange={(e) => setSearchText(e.target.value)}
+                />
+            </div>
             <Grid
                 columns={REGISTRATION_COLUMNS}
-                data={registrationsData}
+                data={filteredRegistrations}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
                 isLoading={isLoading}
@@ -182,7 +207,13 @@ export default function Registration() {
                 onConfirm={handleSubmit(handleSave)}
                 isSubmitting={isSubmitting}
             >
-                <RegistrationForm control={control} errors={errors} optionCourse={coursesData} optionPerson={peopleData} />
+                <RegistrationForm
+                    control={control}
+                    errors={errors}
+                    optionCourse={coursesData}
+                    optionPerson={peopleData}
+                    isEdit={!!registrationToEditId}
+                />
             </ModalBase>
 
             {registrationToDelete && (

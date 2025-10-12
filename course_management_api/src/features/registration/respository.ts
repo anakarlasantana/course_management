@@ -13,7 +13,7 @@ export class RegistrationRepository {
 
         if (filter?.person_id) where.person_id = filter.person_id;
         if (filter?.course_id) where.course_id = filter.course_id;
-        if (filter?.active !== undefined) where.active = filter.active;
+      
 
         return this.prisma.registration.findMany({
             where,

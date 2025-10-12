@@ -15,6 +15,7 @@ interface RegistrationFormProps {
     errors: any;
     optionCourse: CourseData[];
     optionPerson: PersonData[];
+    isEdit: boolean;
 }
 
 export default function RegistrationForm({
@@ -22,6 +23,7 @@ export default function RegistrationForm({
     errors,
     optionCourse,
     optionPerson,
+    isEdit
 }: RegistrationFormProps) {
 
     const STATUS: StatusOption[] = [
@@ -60,29 +62,32 @@ export default function RegistrationForm({
                 </div>
             </div>
 
-            <div className="flex flex-wrap gap-4">
-                <div className="flex-1">
-                    <Input
-                        label="Nota"
-                        name="note"
-                        type="number"
-                        placeholder="Adicione a nota..."
-                        control={control}
-                        error={errors.note?.message}
-                    />
+            {isEdit && (
+                <div className="flex flex-wrap gap-4 mt-4">
+                    <div className="flex-1">
+                        <Input
+                            label="Nota"
+                            name="note"
+                            type="number"
+                            placeholder="Adicione a nota..."
+                            control={control}
+                            error={errors.note?.message}
+                        />
+                    </div>
+                    <div className="w-full sm:w-1/2">
+                        <SelectField<StatusOption>
+                            label="Status"
+                            name="active"
+                            control={control}
+                            options={STATUS}
+                            error={errors.active?.message}
+                            placeholder="Selecione o status"
+                            getOptionLabel={(p) => p.label}
+                            getOptionValue={(p) => p.value}
+                        />
+                    </div>
                 </div>
-                <div className="w-full sm:w-1/2">
-                    <SelectField<StatusOption>
-                        label="Status"
-                        name="active"
-                        control={control}
-                        options={STATUS}
-                        error={errors.person_id?.message}
-                        placeholder="Selecione o status"
-                        getOptionLabel={(p) => p.label}
-                        getOptionValue={(p) => p.value} />
-                </div>
-            </div>
+            )}
         </div>
     );
 }

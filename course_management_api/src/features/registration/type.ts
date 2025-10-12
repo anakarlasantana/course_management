@@ -5,7 +5,7 @@ export const registrationSchema = z.object({
     person_id: z.number().refine(val => val > 0, { message: "ID da pessoa é obrigatório" }),
     course_id: z.number().refine(val => val > 0, { message: "ID do curso é obrigatório" }),
     active: z.boolean().default(true),
-    note: z.number().optional(),
+    note: z.number().nullable().optional(),
     createdAt: z.string().optional(),
     updatedAt: z.string().optional(),
 });

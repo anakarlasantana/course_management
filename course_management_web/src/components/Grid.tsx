@@ -77,7 +77,7 @@ export default function Grid<T extends Record<string, any>>({ columns, data, onE
                                                 )}
                                             </div>
                                        ) : col.render ? (
-                                            col.render(item) // <--- usa a função render se existir
+                                            col.render(item) 
                                         ) : (
                                             item[col.key]
                                         )}
