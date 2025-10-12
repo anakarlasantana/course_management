@@ -4,6 +4,7 @@ import { useAppSelector } from "../app/hooks";
 import { selectActiveTabId } from "../store/slices/NavigationSlice";
 import type { ComponentType } from "react"; 
 import Course from "./Course/Course";
+import Registration from "./Registration/Registration";
 
 interface TabRoute {
     id: string;
@@ -25,7 +26,7 @@ const tabRoutes: TabRoute[] = [
     {
         id: "Inscrições",
         label: "Inscrições",
-        component: () => <div>Página de Inscrições em construção...</div>,
+        component: Registration,
     },
 ];
 

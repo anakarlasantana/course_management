@@ -19,13 +19,7 @@ export default function TextArea({
 }: TextAreaProps) {
   return (
     <div className="mb-4">
-      <label
-        htmlFor={name}
-        className="block text-sm font-medium text-gray-700 mb-1"
-      >
-        {label}
-      </label>
-
+      <label className="form-label" htmlFor={name}>{label}</label>
       <Controller
         name={name}
         control={control}
@@ -35,17 +29,11 @@ export default function TextArea({
             {...field}
             rows={rows}
             {...rest}
-            className={`w-full px-4 py-2 border rounded-lg shadow-sm transition duration-150
-              ${
-                error
-                  ? "border-red-500 focus:ring-red-500 focus:border-red-500"
-                  : "border-gray-300 focus:ring-blue-500 focus:border-blue-500"
-              }`}
+            className={`form-input ${error ? "error" : ""}`}
           />
         )}
       />
-
-      {error && <p className="mt-1 text-sm text-red-500">{error}</p>}
+      {error && <p className="form-error-textarea">{error}</p>}
     </div>
   );
 }

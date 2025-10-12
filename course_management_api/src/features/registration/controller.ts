@@ -12,7 +12,7 @@ export class RegistrationController {
             const filter = {
                 personId: req.query.personId ? Number(req.query.personId) : undefined,
                 courseId: req.query.courseId ? Number(req.query.courseId) : undefined,
-                status: parsed.status
+                active: parsed.active
             };
             const registrations = await this.registrationService.listRegistrations(filter);
             res.status(200).json(registrations);
@@ -44,8 +44,8 @@ export class RegistrationController {
     async updateStatus(req: Request, res: Response, next: NextFunction) {
         try {
             const id = Number(req.params.id);
-            const { status } = req.body;
-            const updated = await this.registrationService.updateRegistrationStatus(id, status);
+            const { active } = req.body;
+            const updated = await this.registrationService.updateRegistrationStatus(id, active);
             res.status(200).json(updated);
         } catch (error: any) {
             if (error instanceof z.ZodError) {

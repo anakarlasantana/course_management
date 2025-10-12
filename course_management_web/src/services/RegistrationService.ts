@@ -1,3 +1,4 @@
+import type { RegistrationFormData } from "../validation/RegistrationSchema";
 import api from "./api";
 
 export const registrationService = {
@@ -11,23 +12,13 @@ export const registrationService = {
         return response.data;
     },
 
-    create: async (data: {
-        pessoa_id: number;
-        curso_id: number;
-        status?: string;
-    }) => {
+    create: async (data: RegistrationFormData ) => {
         const response = await api.post("/inscricoes", data);
         return response.data;
     },
 
     update: async (
-        id: number,
-        data: {
-            pessoa_id?: number;
-            curso_id?: number;
-            status?: string;
-        }
-    ) => {
+        id: number, data: RegistrationFormData ) => {
         const response = await api.put(`/inscricoes/${id}`, data);
         return response.data;
     },

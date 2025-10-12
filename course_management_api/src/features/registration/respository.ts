@@ -11,11 +11,27 @@ export class RegistrationRepository {
     async findAll(filter?: Partial<Registration>) {
         const where: any = {};
 
-        if (filter?.personId) where.personId = filter.personId;
-        if (filter?.courseId) where.courseId = filter.courseId;
-        if (filter?.status) where.status = filter.status;
+        if (filter?.person_id) where.person_id = filter.person_id;
+        if (filter?.course_id) where.course_id = filter.course_id;
+        if (filter?.active !== undefined) where.active = filter.active;
 
-        return this.prisma.registration.findMany({ where });
+        return this.prisma.registration.findMany({
+            where,
+            include: {
+                person: {
+                    select: {
+                        id: true,
+                        name: true,
+                    },
+                },
+                course: {
+                    select: {
+                        id: true,
+                        name: true,
+                    },
+                },
+            },
+        });
     }
 
     async findById(id: number) {

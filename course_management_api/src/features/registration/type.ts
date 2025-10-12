@@ -2,9 +2,10 @@ import * as z from "zod";
 
 export const registrationSchema = z.object({
     id: z.number().optional(),
-    personId: z.number().refine(val => val > 0, { message: "ID da pessoa é obrigatório" }),
-    courseId: z.number().refine(val => val > 0, { message: "ID do curso é obrigatório" }),
-    status: z.enum(["ATIVO", "INATIVO"]).default("ATIVO"),
+    person_id: z.number().refine(val => val > 0, { message: "ID da pessoa é obrigatório" }),
+    course_id: z.number().refine(val => val > 0, { message: "ID do curso é obrigatório" }),
+    active: z.boolean().default(true),
+    note: z.number().optional(),
     createdAt: z.string().optional(),
     updatedAt: z.string().optional(),
 });
@@ -12,9 +13,9 @@ export const registrationSchema = z.object({
 export const CreateRegistrationSchema = registrationSchema.omit({ id: true, createdAt: true, updatedAt: true });
 
 export const registrationFilterSchema = z.object({
-    personId: z.string().optional(),
-    courseId: z.string().optional(),
-    status: z.enum(["ATIVO", "INATIVO"]).optional(),
+    person_id: z.string().optional(),
+    course_id: z.string().optional(),
+    active: z.boolean().default(true),
 });
 
 z.globalRegistry.add(registrationSchema, { id: "Registration" });

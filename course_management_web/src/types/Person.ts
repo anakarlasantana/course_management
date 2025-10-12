@@ -1,5 +1,5 @@
 export default interface PersonData {
-    id?: string;
+    id?: number;
     name: string;
     cpf: string;
     email: string;

@@ -1,5 +1,5 @@
 export interface CourseData {
-    id?: string;
+    id?: number;
     name: string;
     description?: string | null;
     time: number;

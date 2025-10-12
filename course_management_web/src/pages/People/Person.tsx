@@ -38,11 +38,11 @@ export default function Person() {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [modalTitle, setModalTitle] = useState('Cadastrar Nova Pessoa');
     const [personToDelete, setPersonToDelete] = useState<PersonData | null>(null);
-    const [personToEditId, setPersonToEditId] = useState<string | null>(null);
+    const [personToEditId, setPersonToEditId] = useState<number | null>(null);
     const queryClient = useQueryClient();
 
     const { data: peopleData = [], isLoading } = useQuery({
-        queryKey: ['REFRESH PEOPLE'],
+        queryKey: ['REFRESH_PEOPLE'],
         queryFn: personService.list,
     });
 
@@ -50,7 +50,7 @@ export default function Person() {
         mutationFn: (data: PersonFormData) => personService.create(data),
         onSuccess: () => {
             showSuccess("Pessoa criada com sucesso!");
-            queryClient.invalidateQueries({ queryKey: ['REFRESH PEOPLE'] });
+            queryClient.invalidateQueries({ queryKey: ['REFRESH_PEOPLE'] });
             handleCloseAllModals();
         },
         onError: () => showError("Erro ao criar pessoa."),
@@ -60,7 +60,7 @@ export default function Person() {
         mutationFn: ({ id, data }: { id: number; data: PersonFormData }) => personService.update(id, data),
         onSuccess: () => {
             showSuccess("Pessoa atualizada com sucesso!");
-            queryClient.invalidateQueries({ queryKey: ['REFRESH PEOPLE'] });
+            queryClient.invalidateQueries({ queryKey: ['REFRESH_PEOPLE'] });
             handleCloseAllModals();
         },
         onError: () => showError("Erro ao atualizar pessoa."),
@@ -70,14 +70,14 @@ export default function Person() {
         mutationFn: (id: number) => personService.remove(id),
         onSuccess: () => {
             showSuccess("Pessoa excluída com sucesso!");
-            queryClient.invalidateQueries({ queryKey: ['REFRESH PEOPLE'] });
+            queryClient.invalidateQueries({ queryKey: ['REFRESH_PEOPLE'] });
             handleCloseAllModals();
         },
         onError: () => showError("Erro ao excluir pessoa."),
     });
 
 
-    const handleOpenFormModal = (title: string, data: PersonFormData, id: string | null) => {
+    const handleOpenFormModal = (title: string, data: PersonFormData, id: number | null) => {
         setModalTitle(title);
         reset({ ...INITIAL_FORM_DATA, ...data });
         setPersonToEditId(id);
@@ -99,8 +99,9 @@ export default function Person() {
 
     const handleNew = () => handleOpenFormModal('Cadastrar Nova Pessoa', INITIAL_FORM_DATA, null);
 
-    const handleEdit = (person: PersonData) =>
+    const handleEdit = (person: PersonData) => {
         handleOpenFormModal('Editar Pessoa: ' + person.name, person, person.id ?? null);
+    };
 
     const handleDelete = (person: PersonData) => handleOpenConfirmModal(person);
 
@@ -108,8 +109,7 @@ export default function Person() {
         setIsSubmitting(true);
         try {
             if (personToEditId) {
-                const id = Number(personToEditId);
-                await updatePerson.mutateAsync({ id, data });
+                await updatePerson.mutateAsync({ id: personToEditId, data });
             } else {
                 await createPerson.mutateAsync(data);
             }

@@ -6,25 +6,29 @@ export class RegistrationService {
     constructor(private readonly registrationRepository: RegistrationRepository) { }
 
     async createRegistration(data: Registration) {
-        const validatedData = registrationSchema.pick({ personId: true, courseId: true }).parse(data);
+        const validatedData = registrationSchema.pick({ person_id: true, course_id: true }).parse(data);
 
         const existing = await this.registrationRepository.findAll({
-            personId: validatedData.personId,
-            courseId: validatedData.courseId,
+            person_id: validatedData.person_id,
+            course_id: validatedData.course_id,
         });
         if (existing.length > 0) {
             throw new Error("Essa pessoa já está inscrita neste curso.");
         }
 
-        const fullData = registrationSchema.parse({ ...validatedData, status: "ATIVO" });
+        const fullData = registrationSchema.parse({
+            ...validatedData,
+            active: data.active ?? true,
+            note: data?.note ?? null,
+        });
         return this.registrationRepository.create(fullData);
     }
 
-    async updateRegistrationStatus(id: number, status: string) {
-        const validatedStatus = registrationSchema.pick({ status: true }).parse({ status });
+    async updateRegistrationStatus(id: number, status: boolean) {
         await this.getRegistrationById(id);
-        return this.registrationRepository.update(id, validatedStatus);
+        return this.registrationRepository.update(id, { active: status });
     }
+
 
     async deleteRegistration(id: number) {
         await this.getRegistrationById(id);
