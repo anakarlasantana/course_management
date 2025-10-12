@@ -176,13 +176,19 @@ export default function Registration() {
 
     return (
         <div className="p-8">
-            <div className="flex justify-between items-center mb-6">
-                <h1 className="text-3xl font-extrabold text-gray-800">Gerenciamento de Inscrições</h1>
-                <Button variant="primary" icon={Plus} onClick={handleNew}>
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-2">
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-800">
+                    Gerenciamento de Inscrições
+                </h1>
+                <Button
+                    variant="primary"
+                    icon={Plus}
+                    onClick={handleNew}
+                    className="w-full sm:w-auto"
+                >
                     Adicionar Inscrição
                 </Button>
             </div>
-
             <div className="mb-4 w-full sm:w-1/3">
                 <input
                     type="text"

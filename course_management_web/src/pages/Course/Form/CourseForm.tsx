@@ -13,7 +13,7 @@ export default function CourseForm({ control, errors }: CourseFormProps) {
 
     return (
         <div className="space-y-4">
-            <div className="flex gap-4">
+            <div className="flex flex-col sm:flex-row gap-4">
                 <div className="flex-1">
                     <Input
                         label="Nome do Curso"
@@ -23,7 +23,7 @@ export default function CourseForm({ control, errors }: CourseFormProps) {
                         error={errors.name?.message}
                     />
                 </div>
-                <div className="w-32">
+                <div className="w-full sm:w-32">
                     <Input
                         label="Carga Horária"
                         name="time"
@@ -42,7 +42,7 @@ export default function CourseForm({ control, errors }: CourseFormProps) {
                 error={errors.description?.message}
                 rows={4}
             />
-            <div className="flex gap-4">
+            <div className="flex flex-col sm:flex-row gap-4">
                 <div className="flex-1">
                     <DateInput
                         label="Data Inicial"

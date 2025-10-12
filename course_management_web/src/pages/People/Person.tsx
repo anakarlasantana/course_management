@@ -139,9 +139,12 @@ export default function Person() {
 
     return (
         <div className="p-8">
-            <div className="flex justify-between items-center mb-6">
-                <h1 className="text-3xl font-extrabold text-gray-800">Gerenciamento de Pessoas</h1>
-                <Button variant="primary" icon={Plus} onClick={handleNew}>
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-2">
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-800">
+                    Gerenciamento de Pessoas
+                </h1>
+                <Button variant="primary" icon={Plus} onClick={handleNew} className="w-full sm:w-auto"
+                >
                     Adicionar Pessoa
                 </Button>
             </div>

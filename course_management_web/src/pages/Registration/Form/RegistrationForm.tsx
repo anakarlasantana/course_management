@@ -34,7 +34,7 @@ export default function RegistrationForm({
 
     return (
         <div className="space-y-4">
-            <div className="flex gap-4">
+            <div className="flex flex-col sm:flex-row gap-4">
                 <div className="flex-1">
                     <SelectField<CourseData>
                         label="Curso"
@@ -48,7 +48,7 @@ export default function RegistrationForm({
                     />
                 </div>
 
-                <div className="w-full sm:w-1/2">
+                <div className="flex-1 sm:w-1/2">
                     <SelectField<PersonData>
                         label="Pessoa"
                         name="person_id"
@@ -63,7 +63,7 @@ export default function RegistrationForm({
             </div>
 
             {isEdit && (
-                <div className="flex flex-wrap gap-4 mt-4">
+                <div className="flex flex-col sm:flex-row gap-4 mt-4">
                     <div className="flex-1">
                         <Input
                             label="Nota"
@@ -74,7 +74,7 @@ export default function RegistrationForm({
                             error={errors.note?.message}
                         />
                     </div>
-                    <div className="w-full sm:w-1/2">
+                    <div className="flex-1 sm:w-1/2">
                         <SelectField<StatusOption>
                             label="Status"
                             name="active"
