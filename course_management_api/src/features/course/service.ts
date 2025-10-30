@@ -1,5 +1,5 @@
 import { CourseRepository } from './repository';
-import { Course, courseSchema } from './type';
+import { courseSchema, Course} from './type';
 
 export class CourseService {
   constructor(private readonly courseRepository: CourseRepository) {}

@@ -1,6 +1,5 @@
 import React from "react";
 import { Controller, type Control } from "react-hook-form";
-import { formatDateForInput } from "../utils/FormatDate";
 
 interface DateInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label: string;
@@ -23,7 +22,7 @@ export default function DateInput({ label, name, control, error, ...rest }: Date
         name={name}
         control={control}
         render={({ field }) => {
-          const valueString = field.value ? formatDateForInput(field.value) : "";
+          const valueString = field.value;
           return (
             <input
               type="date"
@@ -31,7 +30,7 @@ export default function DateInput({ label, name, control, error, ...rest }: Date
               {...field}
               {...rest}
               value={valueString}
-              onChange={(e) => field.onChange(e.target.value ? new Date(e.target.value) : null)}
+              onChange={(e) => field.onChange(e.target.value)}
               className={`w-full px-4 py-2 border rounded-lg shadow-sm transition duration-150
                 ${error
                   ? "border-red-500 focus:ring-red-500 focus:border-red-500"

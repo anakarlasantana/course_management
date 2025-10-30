@@ -16,3 +16,6 @@ z.globalRegistry.add(CreateCourseSchema, { id: "CreateCourse" });
 
 export const CourseJsonSchema = z.toJSONSchema(z.globalRegistry, { reused: "inline" }).schemas.Course;
 export const CreateCourseJsonSchema = z.toJSONSchema(z.globalRegistry, { reused: "inline" }).schemas.CreateCourse;
+
+export type Course = z.infer<typeof courseSchema>;
+export type CreateCourse = z.infer<typeof CreateCourseJsonSchema>;

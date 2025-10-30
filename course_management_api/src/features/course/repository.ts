@@ -9,14 +9,28 @@ export class CourseRepository {
     }
 
     async findAll() {
-        return this.prisma.course.findMany();
+        const courses = await this.prisma.course.findMany();
+
+        return courses.map((course: { start_date: string | number | Date; end_date: string | number | Date; }) => ({
+            ...course,
+            start_date: new Date(course.start_date).toISOString().split("T")[0],
+            end_date: new Date(course.end_date).toISOString().split("T")[0],
+        }));
     }
 
+
     async findById(id: number) {
-        return this.prisma.course.findUnique({
+        const course = await this.prisma.course.findUnique({
             where: { id },
         });
+        if (!course) return null;
+        return {
+            ...course,
+            start_date: new Date(course.start_date).toISOString().split("T")[0],
+            end_date: new Date(course.end_date).toISOString().split("T")[0],
+        };
     }
+
     async create(data: { name: string; description?: string }) {
         return this.prisma.course.create({ data });
     }

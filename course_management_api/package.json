@@ -11,6 +11,8 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@prisma/adapter-better-sqlite3": "^6.17.1",
+    "@prisma/adapter-mssql": "^6.17.1",
     "@prisma/client": "^6.17.1",
     "cors": "^2.8.5",
     "express": "^5.1.0",

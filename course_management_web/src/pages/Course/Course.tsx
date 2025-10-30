@@ -11,8 +11,8 @@ import { courseSchema, type CourseFormData } from '../../validation/CourseSchema
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import ModalBase from '../../components/ModalBase';
 import CourseForm from './Form/CourseForm';
-import { formatDate } from '../../utils/FormatDate';
 import type { CourseData } from '../../types/Course';
+import { formatDate } from '../../utils/FormatDate';
 
 const COURSE_COLUMNS = [
     { key: 'name', label: 'Nome' },
@@ -186,7 +186,7 @@ export default function Course() {
                     confirmVariant="danger"
                     message={
                         <p>Tem certeza que deseja excluir esse curso <span className="font-semibold text-red-600">{courseToDelete.name}</span>?
-                            Essa ação é irreversvel.
+                            Ao excluir o curso as inscrições relacionadas também serão removidas.
                         </p>
                     }
                 />

@@ -24,9 +24,10 @@ export class RegistrationService {
         return this.registrationRepository.create(fullData);
     }
 
-    async updateRegistrationStatus(id: number, status: boolean) {
+    async updateRegistration(id: number, data: Partial<Registration>) {
         await this.getRegistrationById(id);
-        return this.registrationRepository.update(id, { active: status });
+        const validatedData = registrationSchema.partial().parse(data);
+        return this.registrationRepository.update(id, validatedData);
     }
 
 

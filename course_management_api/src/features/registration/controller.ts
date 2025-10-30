@@ -41,11 +41,10 @@ export class RegistrationController {
         }
     }
 
-    async updateStatus(req: Request, res: Response, next: NextFunction) {
+    async update(req: Request, res: Response, next: NextFunction) {
         try {
             const id = Number(req.params.id);
-            const { active } = req.body;
-            const updated = await this.registrationService.updateRegistrationStatus(id, active);
+            const updated = await this.registrationService.updateRegistration(id, req.body);
             res.status(200).json(updated);
         } catch (error: any) {
             if (error instanceof z.ZodError) {
