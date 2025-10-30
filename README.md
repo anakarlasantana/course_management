@@ -118,3 +118,6 @@ O Frontend irá consumir a API rodando na porta `3333`.
 | **Design** | **Tailwind CSS** para um frontend moderno, responsivo e intuitivo, garantindo boa experiência em dispositivos mobile. | Frontend moderno e Responsivo |
 
 ---
+
+## Link do material de apresentação:
+https://www.canva.com/design/DAG1sjnG-3M/biMRb9iatnFoSMMl15j5Qg/view?utm_content=DAG1sjnG-3M&utm_campaign=designshare&utm_medium=link2&utm_source=uniquelinks&utlId=h58db693dc3
